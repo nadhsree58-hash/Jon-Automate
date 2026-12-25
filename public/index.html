@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JobPilot — n8n-Style Job Apply Automation</title>
+  <style>
+    /* ==================== PURE SELF-CONTAINED DESIGN SYSTEM ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-soft: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #f59e0b;
+      --warn-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --dark: #0f172a;
+      --dark-panel: #1e293b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    svg.ico-sm { width: 14px; height: 14px; }
+    svg.ico-lg { width: 20px; height: 20px; }
+
+    .hidden { display: none !important; }
+
+    /* ==================== HEADER ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f43f5e, #f97316);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(244, 63, 94, 0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fff1f2;
+      color: #e11d48;
+      border: 1px solid #fecdd3;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s, transform 0.1s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-run {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);
+    }
+    .btn-run:hover { background: var(--accent-hover); }
+
+    .btn-stop {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+
+    /* Tabs Bar (Clean single scrollable row on mobile) */
+    .tabs-bar {
+      background: var(--surface);
+      border-top: 1px solid #f1f5f9;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tabs-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 6px 10px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (min-width: 768px) {
+      .tabs-inner {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+      }
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+      min-width: 0;
+    }
+    @media (min-width: 768px) {
+      .nav-tab {
+        flex-direction: row;
+        gap: 6px;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+    }
+    .nav-tab:hover { background: #f1f5f9; color: var(--text); }
+    .nav-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary-border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .badge-green { background: #d1fae5; color: #047857; }
+    .badge-indigo { background: #e0e7ff; color: #3730a3; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    /* Status Strip */
+    .status-strip {
+      background: var(--dark);
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 7px 14px;
+    }
+    .status-strip-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .status-metrics {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .status-metrics strong { color: #fff; }
+    .status-ready { color: #34d399; }
+    .status-running { color: #fbbf24; }
+
+    /* ==================== MAIN LAYOUT ==================== */
+    .app-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* WORKFLOW VIEW */
+    .workflow-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .workflow-layout {
+        grid-template-columns: 1fr 350px;
+        min-height: calc(100vh - 140px);
+      }
+    }
+
+    .workflow-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .canvas-toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hitl-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .hitl-check input { width: 15px; height: 15px; accent-color: var(--primary); }
+
+    /* n8n Dotted Canvas */
+    .n8n-canvas {
+      position: relative;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      padding: 18px 14px;
+      overflow-x: auto;
+      min-height: 360px;
+    }
+
+    /* Mobile-friendly Vertical Flow Stack + Desktop 2D Canvas */
+    .flow-mobile-list {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .flow-connector-v {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 28px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .flow-connector-line {
+      width: 2.5px;
+      height: 100%;
+      background: #cbd5e1;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+
+    .flow-connector-line.active { background: var(--primary); }
+    .flow-connector-line.done { background: var(--success); }
+
+    .flow-connector-label {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: #475569;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .flow-branch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .flow-branch-grid > .node-card {
+      min-width: 0;
+      padding: 10px 9px;
+      gap: 8px;
+    }
+    .upload-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-dropzone:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      min-height: 190px;
+      resize: vertical;
+      outline: none;
+    }
+    .textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .ats-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .resume-diff-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .desktop-stage-wrap {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .flow-mobile-list { display: none; }
+      .desktop-stage-wrap { display: block; }
+      .n8n-canvas { padding: 12px; min-height: 410px; }
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 880px;
+      height: 390px;
+      margin: 0 auto;
+    }
+
+    .canvas-wires {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+    .wire-active {
+      stroke: #4f46e5;
+      stroke-dasharray: 8 6;
+      animation: dashMove 0.65s linear infinite;
+    }
+    .wire-done { stroke: #10b981; }
+
+    /* Node Card */
+    .node-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .node-card:hover {
+      border-color: #94a3b8;
+      box-shadow: var(--shadow-md);
+    }
+    .node-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2), var(--shadow-md);
+    }
+    .node-card.running {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3), var(--shadow-md);
+    }
+    .node-card.success {
+      border-color: var(--success);
+    }
+    .node-card.disabled {
+      opacity: 0.52;
+      filter: grayscale(0.5);
+    }
+
+    .node-card-abs {
+      position: absolute;
+      width: 180px;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+    .node-card-abs:active { cursor: grabbing; }
+
+    .node-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .node-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .node-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .node-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .node-badge {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .node-badge-ok { background: var(--success); }
+    .node-badge-run { background: var(--warn); }
+
+    .port-dot {
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translateY(-50%);
+    }
+    .port-in { left: -6px; border: 2px solid #94a3b8; }
+    .port-out { right: -6px; border: 2px solid var(--primary); }
+
+    /* Bottom Console Drawer */
+    .console-drawer {
+      background: #020617;
+      color: #e2e8f0;
+      border-top: 1px solid #1e293b;
+    }
+    .console-head {
+      background: #0f172a;
+      padding: 8px 14px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .console-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .console-tab {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+    }
+    .console-tab.active {
+      color: #fff;
+      border-bottom-color: #f43f5e;
+    }
+    .console-body {
+      padding: 10px 14px;
+      height: 145px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .log-info { color: #cbd5e1; }
+    .log-step { color: #7dd3fc; }
+    .log-ok { color: #6ee7b7; }
+    .log-warn { color: #fcd34d; }
+    .log-err { color: #fca5a5; }
+    .json-out { color: #6ee7b7; white-space: pre-wrap; word-break: break-word; }
+
+    /* Right Inspector Panel */
+    .inspector {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 1024px) {
+      .inspector {
+        border-top: none;
+        border-left: 1px solid var(--border);
+      }
+    }
+    .inspector-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .inspector-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .insp-icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .insp-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .insp-sub { font-size: 10.5px; color: var(--text-muted); }
+
+    .inspector-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .range-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .hint-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #312e81;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-row.connected {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+    .toggle-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .chip-muted {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border);
+    }
+    .chip button {
+      font-weight: 800;
+      color: #6366f1;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .chip button:hover { color: #dc2626; }
+
+    /* ==================== SECTION PAGES ==================== */
+    .page-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .page-head h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-head p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card.connected { border-color: var(--success-border); }
+
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+
+    .portal-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .portal-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .match-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      white-space: nowrap;
+    }
+    .applied-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: #047857;
+      border: 1px solid var(--success-border);
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .filter-bar { grid-template-columns: 2fr 1fr 1fr auto; align-items: end; }
+    }
+
+    /* CSS Bar Charts (Zero CDN Dependency!) */
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      padding: 11px 14px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12.5px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* ==================== MODALS & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head.indigo {
+      background: var(--primary);
+      color: #fff;
+      border-bottom: none;
+    }
+    .modal-head h3 { font-size: 14.5px; font-weight: 800; }
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .tpl-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .tpl-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      max-width: 340px;
+    }
+    .toast.success { background: #059669; }
+    .toast.warning { background: #d97706; }
+    .toast.error { background: #dc2626; }
+
+    /* Responsive tweaks for tiny mobile headers */
+    @media (max-width: 520px) {
+      .brand-pill { display: none; }
+      .hide-xs { display: none !important; }
+      .header-inner { padding: 8px 12px; }
+      .btn { padding: 7px 11px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h3a3 3 0 0 1 3 3v6"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">JobPilot</span>
+            <span class="brand-pill">n8n-Style</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-export-json" class="btn btn-outline hide-xs">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export JSON
+        </button>
+        <button type="button" id="btn-run-flow" class="btn btn-run">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+          Execute Flow
+        </button>
+        <button type="button" id="btn-stop-flow" class="btn btn-stop hidden">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>
+          Stop
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <div class="tabs-inner">
+        <button type="button" data-nav="workflow" class="nav-tab active">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+          <span>Flow</span>
+        </button>
+        <button type="button" data-nav="portals" class="nav-tab">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>
+          <span>Portals</span><span id="badge-portals" class="badge badge-green hide-xs">3</span>
+        </button>
+        <button type="button" data-nav="jobs" class="nav-tab">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Jobs</span><span id="badge-jobs" class="badge badge-indigo hide-xs">0</span>
+        </button>
+        <button type="button" data-nav="resume" class="nav-tab">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Resume</span>
+        </button>
+        <button type="button" data-nav="tracker" class="nav-tab">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          <span>Tracker</span><span id="badge-apps" class="badge badge-slate hide-xs">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STATUS STRIP ==================== -->
+  <div class="status-strip">
+    <div class="status-strip-inner">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="status-tag">Simulation Sandbox</span>
+        <span>Tap any node to edit Role, Location &amp; Portals, then hit <strong>Execute Flow</strong>.</span>
+      </div>
+      <div class="status-metrics">
+        <span>Cap: <strong id="strip-cap">0 / 40</strong></span>
+        <span style="color:#475569;">|</span>
+        <span>Status: <span id="strip-status" class="status-ready">Ready</span></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-main">
+
+    <!-- ==================== VIEW 1: WORKFLOW ==================== -->
+    <section id="view-workflow" class="workflow-layout">
+      <div class="workflow-left">
+        <!-- Toolbar -->
+        <div class="canvas-toolbar">
+          <div class="toolbar-left">
+            <span style="font-size:12px;font-weight:800;color:#334155;">Auto-Apply Pipeline</span>
+            <label class="hitl-check">
+              <input id="wf-hitl" type="checkbox" />
+              <span>Human Approval Gate</span>
+            </label>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" data-nav="resume" class="btn btn-soft btn-sm">↑ Upload Resume</button>
+            <button type="button" id="btn-add-node" class="btn btn-outline btn-sm">+ Node</button>
+            <button type="button" id="btn-reset-layout" class="btn btn-outline btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <!-- Dotted n8n Canvas -->
+        <div class="n8n-canvas">
+          <!-- Mobile Vertical n8n Flow -->
+          <div id="flow-mobile" class="flow-mobile-list"></div>
+
+          <!-- Desktop 2D Draggable Canvas -->
+          <div class="desktop-stage-wrap">
+            <div id="canvas-stage" class="canvas-stage">
+              <svg id="canvas-wires" class="canvas-wires" width="880" height="390"></svg>
+              <div id="canvas-nodes"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Console Drawer -->
+        <div class="console-drawer">
+          <div class="console-head">
+            <div class="console-tabs">
+              <button type="button" data-dtab="logs" class="console-tab active">Execution Log</button>
+              <button type="button" data-dtab="json" class="console-tab">Node JSON Output</button>
+            </div>
+            <button type="button" id="btn-clear-log" style="font-size:11px;color:#94a3b8;font-weight:600;">Clear</button>
+          </div>
+          <div id="console-logs" class="console-body">
+            <div class="log-info">[n8n-engine] Ready. Select a node to customize Role, Location, or Portal Access.</div>
+          </div>
+          <pre id="console-json" class="console-body json-out hidden"></pre>
+        </div>
+      </div>
+
+      <!-- Node Parameters Inspector -->
+      <aside class="inspector">
+        <div class="inspector-head">
+          <div class="inspector-head-left">
+            <div id="insp-icon" class="insp-icon-box"></div>
+            <div style="min-width:0;">
+              <div id="insp-title" class="insp-title">Job Search</div>
+              <div id="insp-sub" class="insp-sub">Node Parameters</div>
+            </div>
+          </div>
+          <label class="hitl-check" style="font-size:11px;">
+            <input id="insp-enabled" type="checkbox" checked />
+            Active
+          </label>
+        </div>
+        <div id="inspector-body" class="inspector-body"></div>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 2: PORTALS ==================== -->
+    <section id="view-portals" class="page-container hidden">
+      <div class="page-head">
+        <div>
+          <h1>Connected Job Portals</h1>
+          <p>Authorize LinkedIn, Naukri, Indeed, and other portals. Toggle access and daily anti-ban rate limits.</p>
+        </div>
+        <button type="button" data-nav="workflow" class="btn btn-primary">← Back to Workflow</button>
+      </div>
+      <div id="portals-grid" class="card-grid-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: JOBS ==================== -->
+    <section id="view-jobs" class="page-container hidden">
+      <div class="filter-bar">
+        <div class="field">
+          <label for="jobs-role">Role / Keywords</label>
+          <input id="jobs-role" type="text" class="input" placeholder="e.g. Automation, Playwright, React, QA..." />
+        </div>
+        <div class="field">
+          <label for="jobs-loc">Location</label>
+          <select id="jobs-loc" class="select">
+            <option value="ALL">All Locations</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Pune">Pune</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Remote">Remote</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="jobs-mode">Work Mode</label>
+          <select id="jobs-mode" class="select">
+            <option value="ALL">All Modes</option>
+            <option value="Remote">Remote</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="On-site">On-site</option>
+          </select>
+        </div>
+        <button type="button" id="btn-run-jobs" class="btn btn-run">Run Auto-Apply</button>
+      </div>
+      <div id="jobs-grid" class="card-grid-2"></div>
+    </section>
+
+    <!-- ==================== VIEW 3.5: RESUME AI STUDIO ==================== -->
+    <section id="view-resume" class="page-container hidden">
+      <div class="page-head">
+        <div>
+          <h1>Resume Upload, AI Enhancement &amp; JD Tailoring</h1>
+          <p>Upload your master resume, enhance it for ATS impact, and automatically update it per Job Description before every application.</p>
+        </div>
+        <button type="button" data-nav="workflow" class="btn btn-outline">← Back to Workflow</button>
+      </div>
+
+      <div class="card-grid-2">
+        <!-- Upload & Master Resume Editor -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:15px;font-weight:800;">1. Master Resume</h3>
+            <span id="res-file-badge" class="chip chip-muted">Master_Resume_Automation.txt</span>
+          </div>
+
+          <label class="upload-dropzone" for="res-file-input">
+            <input id="res-file-input" type="file" accept=".txt,.md,.pdf,.doc,.docx" class="hidden" />
+            <div style="font-size:13px;font-weight:700;color:var(--primary);">Tap to Upload Resume</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Supports PDF, DOC, DOCX, TXT, or MD</div>
+          </label>
+
+          <div class="field">
+            <label for="res-master-text">Resume Content (Editable)</label>
+            <textarea id="res-master-text" class="textarea" placeholder="Paste or upload your resume text here..."></textarea>
+          </div>
+
+          <div class="ats-meter">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;">
+                <span>Base ATS Strength</span>
+                <span id="res-ats-score" style="color:var(--primary);">72 / 100</span>
+              </div>
+              <div class="bar-track"><div id="res-ats-bar" class="bar-fill" style="width:72%;background:var(--primary);"></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="btn-enhance-resume" class="btn btn-primary" style="flex:1;">✦ Enhance Resume</button>
+            <button type="button" id="btn-save-resume" class="btn btn-outline">Save Master</button>
+            <button type="button" id="btn-download-master" class="btn btn-outline">Download</button>
+          </div>
+        </div>
+
+        <!-- Per-JD Tailor Preview -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:15px;font-weight:800;">2. Auto-Tailor by Job Description</h3>
+            <span class="chip" id="tailor-boost-chip">+0% JD Fit</span>
+          </div>
+
+          <div class="field">
+            <label for="tailor-job-select">Select Target Job JD</label>
+            <select id="tailor-job-select" class="select"></select>
+          </div>
+
+          <label class="toggle-row connected">
+            <span>Auto-update &amp; attach tailored resume on every apply</span>
+            <input id="res-auto-tailor" type="checkbox" checked />
+          </label>
+
+          <div id="tailor-keywords-info" class="info-box"></div>
+
+          <div id="tailor-preview-box" class="resume-diff-box"></div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="btn-refresh-tailor" class="btn btn-soft" style="flex:1;">Re-Generate for JD</button>
+            <button type="button" id="btn-download-tailored" class="btn btn-success">Download Tailored</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TRACKER ==================== -->
+    <section id="view-tracker" class="page-container hidden">
+      <div class="page-head">
+        <div>
+          <h1>Application Tracker &amp; Insights</h1>
+          <p>Audit every job submitted by your automation workflow and export to CSV anytime.</p>
+        </div>
+        <button type="button" id="btn-export-csv" class="btn btn-outline">Export CSV</button>
+      </div>
+
+      <div id="tracker-kpis" class="kpi-grid"></div>
+
+      <div class="card-grid-2">
+        <div class="card">
+          <h3 style="font-size:14px;font-weight:800;">Submissions by Portal</h3>
+          <div id="chart-portals" class="bar-chart-list"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;font-weight:800;">Pipeline Stages</h3>
+          <div id="chart-stages" class="bar-chart-list"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Role &amp; Company</th>
+              <th>Portal</th>
+              <th>Location</th>
+              <th>Match</th>
+              <th>Resume Used</th>
+              <th>Applied</th>
+              <th>Status</th>
+              <th style="text-align:right;">Remove</th>
+            </tr>
+          </thead>
+          <tbody id="tracker-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Add Node Modal -->
+  <div id="modal-add-node" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add Automation Node</h3>
+        <button type="button" data-close="modal-add-node" style="font-size:20px;color:#64748b;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <button type="button" class="tpl-btn" data-add-tpl="cover_letter">
+          <div class="node-icon" style="background:#7c3aed;">AI</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">AI Cover Letter Generator</div>
+            <div style="font-size:11px;color:#64748b;">Tailors a cover note for every matched role.</div>
+          </div>
+        </button>
+        <button type="button" class="tpl-btn" data-add-tpl="rate_limiter">
+          <div class="node-icon" style="background:#d97706;">⏱</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">Wait / Anti-Ban Jitter</div>
+            <div style="font-size:11px;color:#64748b;">Random 15–45s human-like delay between applies.</div>
+          </div>
+        </button>
+        <button type="button" class="tpl-btn" data-add-tpl="sheets_sync">
+          <div class="node-icon" style="background:#059669;">▦</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">Google Sheets Sync</div>
+            <div style="font-size:11px;color:#64748b;">Appends each submitted job row to your sheet.</div>
+          </div>
+        </button>
+        <button type="button" class="tpl-btn" data-add-tpl="slack_notify">
+          <div class="node-icon" style="background:#0284c7;">✉</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">Slack / Email Webhook</div>
+            <div style="font-size:11px;color:#64748b;">Sends a digest notification after each batch.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portal Auth Modal -->
+  <div id="modal-portal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="mp-title">Authorize Portal</h3>
+        <button type="button" data-close="modal-portal" style="font-size:20px;color:#64748b;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="mp-method">Authentication Method</label>
+          <select id="mp-method" class="select">
+            <option value="Encrypted Browser Session">Encrypted Browser Session (Playwright)</option>
+            <option value="Session Cookie Token">Session Cookie Token</option>
+            <option value="OAuth 2.0 Delegate">OAuth 2.0 Delegate</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mp-account">Account Email / Handle</label>
+          <input id="mp-account" type="text" class="input" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <div class="range-row">
+            <span>Daily Safe Apply Limit</span>
+            <span id="mp-limit-val" style="color:var(--primary);">20 / day</span>
+          </div>
+          <input id="mp-limit" type="range" min="5" max="50" step="5" value="20" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" data-close="modal-portal" class="btn btn-outline">Cancel</button>
+        <button type="button" id="btn-save-portal" class="btn btn-primary">Save &amp; Authorize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HITL Approval Modal -->
+  <div id="modal-hitl" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head indigo">
+        <h3>Approve Batch Submission</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:#475569;">The workflow found <strong id="hitl-count" style="color:var(--primary);">0</strong> matching jobs ready to submit:</p>
+        <div id="hitl-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btn-hitl-abort" class="btn btn-outline">Abort</button>
+        <button type="button" id="btn-hitl-approve" class="btn btn-success">Approve &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tailored Resume Viewer Modal -->
+  <div id="modal-resume-view" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 id="rv-title">Tailored Resume Submitted</h3>
+        <button type="button" data-close="modal-resume-view" style="font-size:20px;color:#64748b;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="rv-meta" class="info-box"></div>
+        <div id="rv-content" class="resume-diff-box" style="max-height:340px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" data-close="modal-resume-view" class="btn btn-outline">Close</button>
+        <button type="button" id="btn-rv-download" class="btn btn-primary">Download Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Crisp Inline SVG Icon Library (Zero CDN Needed)
+      const ICONS = {
+        zap: '<svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        plug: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>',
+        search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        filter: '<svg class="ico" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+        send: '<svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+        bell: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+        archive: '<svg class="ico" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+        sparkles: '<svg class="ico" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>',
+        timer: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>',
+        table: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>'
+      };
+
+      const INITIAL_PORTALS = [
+        { id: 'linkedin', name: 'LinkedIn', badge: 'in', color: '#0A66C2', connected: true, account: 'candidate.pro@gmail.com', method: 'Encrypted Browser Session', dailyLimit: 20, usedToday: 0 },
+        { id: 'naukri', name: 'Naukri.com', badge: 'N', color: '#275DF5', connected: true, account: 'candidate.pro@gmail.com', method: 'Encrypted Browser Session', dailyLimit: 25, usedToday: 0 },
+        { id: 'indeed', name: 'Indeed', badge: 'id', color: '#2164F3', connected: true, account: 'candidate.pro@gmail.com', method: 'Session Cookie Token', dailyLimit: 15, usedToday: 0 },
+        { id: 'foundit', name: 'Foundit', badge: 'F', color: '#6E27E0', connected: false, account: '', method: 'Encrypted Browser Session', dailyLimit: 15, usedToday: 0 },
+        { id: 'instahyre', name: 'Instahyre', badge: 'IH', color: '#059669', connected: false, account: '', method: 'Session Cookie Token', dailyLimit: 10, usedToday: 0 },
+        { id: 'glassdoor', name: 'Glassdoor', badge: 'GD', color: '#0CAA41', connected: false, account: '', method: 'Encrypted Browser Session', dailyLimit: 10, usedToday: 0 }
+      ];
+
+      const JOBS_CATALOG = [
+        { id: 'job-101', title: 'Senior QA Automation Engineer (Playwright & AI)', company: 'Razorpay', portal: 'linkedin', location: 'Bengaluru', workMode: 'Hybrid', exp: '4-8 yrs', salary: '22-32 LPA', easyApply: true, skills: ['Playwright', 'TypeScript', 'CI/CD', 'API Testing', 'AI Testing'] },
+        { id: 'job-102', title: 'Lead SDET — Test Automation Architect', company: 'Swiggy', portal: 'naukri', location: 'Bengaluru', workMode: 'Hybrid', exp: '5-9 yrs', salary: '26-38 LPA', easyApply: true, skills: ['Playwright', 'Selenium', 'Java', 'API Testing', 'Docker'] },
+        { id: 'job-103', title: 'Staff Automation Engineer (Web & API)', company: 'ServiceNow', portal: 'linkedin', location: 'Hyderabad', workMode: 'Hybrid', exp: '5-10 yrs', salary: '28-42 LPA', easyApply: true, skills: ['Playwright', 'JavaScript', 'TypeScript', 'CI/CD'] },
+        { id: 'job-104', title: 'QA Automation Lead — Healthcare Tech', company: 'Optum Global', portal: 'naukri', location: 'Hyderabad', workMode: 'Hybrid', exp: '4-8 yrs', salary: '18-27 LPA', easyApply: true, skills: ['Selenium', 'Playwright', 'Java', 'SQL', 'API Testing'] },
+        { id: 'job-105', title: 'Senior Full Stack Engineer (React / Node)', company: 'Atlassian', portal: 'linkedin', location: 'Remote', workMode: 'Remote', exp: '5-9 yrs', salary: '34-48 LPA', easyApply: false, skills: ['React', 'TypeScript', 'Node.js', 'CI/CD'] },
+        { id: 'job-106', title: 'Automation Test Engineer (Playwright / Python)', company: 'Freshworks', portal: 'indeed', location: 'Chennai', workMode: 'Hybrid', exp: '3-6 yrs', salary: '16-24 LPA', easyApply: true, skills: ['Playwright', 'Python', 'API Testing', 'CI/CD'] },
+        { id: 'job-107', title: 'Principal Quality Engineer — AI Agents', company: 'Microsoft IDC', portal: 'linkedin', location: 'Hyderabad', workMode: 'Hybrid', exp: '6-12 yrs', salary: '38-55 LPA', easyApply: true, skills: ['Playwright', 'TypeScript', 'Python', 'AI Testing'] },
+        { id: 'job-108', title: 'SDET II — Payments & Core Banking', company: 'PhonePe', portal: 'naukri', location: 'Pune', workMode: 'On-site', exp: '3-7 yrs', salary: '20-30 LPA', easyApply: true, skills: ['Java', 'Selenium', 'API Testing', 'SQL'] },
+        { id: 'job-109', title: 'Frontend Architect (TypeScript)', company: 'CRED', portal: 'instahyre', location: 'Bengaluru', workMode: 'On-site', exp: '6-10 yrs', salary: '36-50 LPA', easyApply: true, skills: ['React', 'TypeScript', 'Playwright'] },
+        { id: 'job-110', title: 'QA Automation Specialist — Remote', company: 'BrowserStack', portal: 'indeed', location: 'Remote', workMode: 'Remote', exp: '3-7 yrs', salary: '19-29 LPA', easyApply: true, skills: ['Playwright', 'Selenium', 'JavaScript', 'CI/CD'] },
+        { id: 'job-111', title: 'Senior Test Engineer — FinTech', company: 'JPMorgan Chase', portal: 'naukri', location: 'Mumbai', workMode: 'Hybrid', exp: '4-8 yrs', salary: '21-31 LPA', easyApply: true, skills: ['Java', 'Selenium', 'API Testing', 'SQL'] },
+        { id: 'job-112', title: 'AI Automation Engineer (Playwright + LLMs)', company: 'Zoho Corp', portal: 'foundit', location: 'Chennai', workMode: 'On-site', exp: '3-8 yrs', salary: '15-25 LPA', easyApply: true, skills: ['Playwright', 'Python', 'AI Testing', 'JavaScript'] },
+        { id: 'job-113', title: 'Automation Engineer — Cloud Security', company: 'CrowdStrike', portal: 'linkedin', location: 'Remote', workMode: 'Remote', exp: '4-8 yrs', salary: '30-44 LPA', easyApply: true, skills: ['Playwright', 'Python', 'API Testing', 'CI/CD'] },
+        { id: 'job-114', title: 'QA Manager — Enterprise Web Apps', company: 'Deloitte USI', portal: 'glassdoor', location: 'Hyderabad', workMode: 'Hybrid', exp: '7-12 yrs', salary: '25-36 LPA', easyApply: false, skills: ['Selenium', 'Playwright', 'CI/CD', 'SQL'] }
+      ];
+
+      const DEFAULT_NODES = [
+        { id: 'node-trigger', type: 'trigger', title: 'Schedule Trigger', subtitle: 'Every 4 Hours', icon: 'zap', accent: '#f97316', x: 24, y: 58, enabled: true },
+        { id: 'node-portals', type: 'portals', title: 'Portal Access', subtitle: 'LinkedIn, Naukri, Indeed', icon: 'plug', accent: '#0284c7', x: 238, y: 58, enabled: true },
+        { id: 'node-search', type: 'search', title: 'Job Search', subtitle: 'Role & Location', icon: 'search', accent: '#4f46e5', x: 452, y: 58, enabled: true },
+        { id: 'node-filter', type: 'filter', title: 'AI Match Gate', subtitle: 'Score >= 65%', icon: 'filter', accent: '#8b5cf6', x: 666, y: 58, enabled: true },
+        { id: 'node-skip', type: 'skip', title: 'Skipped Jobs', subtitle: 'Low Match / Dedup', icon: 'archive', accent: '#64748b', x: 24, y: 240, enabled: true },
+        { id: 'node-resume', type: 'resume', title: 'Resume AI Tailor', subtitle: 'Enhance & Match JD', icon: 'sparkles', accent: '#db2777', x: 238, y: 240, enabled: true },
+        { id: 'node-apply', type: 'apply', title: 'Auto-Apply', subtitle: 'Submit Tailored CV', icon: 'send', accent: '#10b981', x: 452, y: 240, enabled: true },
+        { id: 'node-notify', type: 'notify', title: 'Tracker & Alert', subtitle: 'Log + Digest', icon: 'bell', accent: '#0ea5e9', x: 666, y: 240, enabled: true }
+      ];
+
+      const DEFAULT_EDGES = [
+        { from: 'node-trigger', to: 'node-portals', label: '' },
+        { from: 'node-portals', to: 'node-search', label: '' },
+        { from: 'node-search', to: 'node-filter', label: '' },
+        { from: 'node-filter', to: 'node-resume', label: 'Match' },
+        { from: 'node-filter', to: 'node-skip', label: 'Skip' },
+        { from: 'node-resume', to: 'node-apply', label: 'Tailored' },
+        { from: 'node-apply', to: 'node-notify', label: '' }
+      ];
+
+      const clone = obj => JSON.parse(JSON.stringify(obj));
+
+      const DEFAULT_STATE = {
+        activeView: 'workflow',
+        selectedNodeId: 'node-search',
+        nodes: DEFAULT_NODES,
+        edges: DEFAULT_EDGES,
+        portals: INITIAL_PORTALS,
+        config: {
+          schedule: 'Every 4 Hours',
+          role: 'Automation',
+          location: 'ALL',
+          workMode: 'ALL',
+          easyOnly: false,
+          minMatch: 65,
+          dailyCap: 40,
+          resume: 'Master_Resume_Automation.txt',
+          notice: '30 Days',
+          ctc: '26 LPA',
+          autoTailorResume: true,
+          resumeEnhanced: false,
+          resumeText: `SUMMARY\nSenior Automation Engineer with 6+ years of experience building scalable UI and API test frameworks.\n\nCORE SKILLS\nPlaywright, TypeScript, JavaScript, Selenium, API Testing, CI/CD, Python, Git\n\nEXPERIENCE\n- Built end-to-end web automation tests for enterprise portals.\n- Maintained regression suites and supported CI pipeline runs.\n- Collaborated with QA and dev teams to reduce production bugs.`,
+          skills: ['Playwright', 'TypeScript', 'JavaScript', 'Selenium', 'API Testing', 'CI/CD', 'AI Testing', 'Python'],
+          webhookChannel: 'Slack + Email Digest'
+        },
+        applications: [],
+        exec: {
+          status: 'idle',
+          nodeStates: {},
+          timers: [],
+          pendingJobs: []
+        },
+        editingPortalId: null,
+        viewingResumeAppId: null,
+        tailorJobId: 'job-101',
+        drawerTab: 'logs'
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem('jobpilot_standalone_v2');
+          if (!raw) return clone(DEFAULT_STATE);
+          const p = JSON.parse(raw);
+          return {
+            ...clone(DEFAULT_STATE),
+            portals: p.portals || clone(INITIAL_PORTALS),
+            config: { ...clone(DEFAULT_STATE.config), ...(p.config || {}) },
+            applications: Array.isArray(p.applications) ? p.applications : []
+          };
+        } catch (e) {
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem('jobpilot_standalone_v2', JSON.stringify({
+            portals: state.portals,
+            config: state.config,
+            applications: state.applications
+          }));
+        } catch (e) {}
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getPortal(id) {
+        return state.portals.find(p => p.id === id) || state.portals[0];
+      }
+
+      function computeMatch(job) {
+        const u = state.config.skills.map(s => s.toLowerCase());
+        if (!job.skills || !job.skills.length) return 75;
+        let hits = 0;
+        job.skills.forEach(js => {
+          const l = js.toLowerCase();
+          if (u.some(x => x === l || x.includes(l) || l.includes(x))) hits++;
+        });
+        return Math.min(99, Math.max(40, Math.round((hits / job.skills.length) * 85) + 15));
+      }
+
+      function isApplied(jobId) {
+        return state.applications.some(a => a.jobId === jobId && a.status !== 'Failed');
+      }
+
+      function searchJobs() {
+        const activePortals = new Set(state.portals.filter(p => p.connected).map(p => p.id));
+        const q = (state.config.role || '').trim().toLowerCase();
+        return JOBS_CATALOG
+          .filter(j => activePortals.has(j.portal))
+          .filter(j => state.config.location === 'ALL' || j.location === state.config.location)
+          .filter(j => state.config.workMode === 'ALL' || j.workMode === state.config.workMode)
+          .filter(j => !q || `${j.title} ${j.company} ${j.skills.join(' ')}`.toLowerCase().includes(q))
+          .map(j => ({ ...j, matchScore: computeMatch(j) }))
+          .sort((a, b) => b.matchScore - a.matchScore);
+      }
+
+      function filterJobs(list) {
+        const matched = [], skipped = [];
+        const minM = Number(state.config.minMatch) || 0;
+        list.forEach(j => {
+          if (isApplied(j.id)) skipped.push({ ...j, reason: 'Already applied' });
+          else if (state.config.easyOnly && !j.easyApply) skipped.push({ ...j, reason: 'External ATS' });
+          else if (j.matchScore < minM) skipped.push({ ...j, reason: `Match ${j.matchScore}% < ${minM}%` });
+          else matched.push(j);
+        });
+        return { matched, skipped };
+      }
+
+      function calcAtsScore(text) {
+        const t = String(text || '').toLowerCase();
+        let score = 40;
+        if (t.length > 180) score += 10;
+        if (t.includes('summary')) score += 8;
+        if (t.includes('experience')) score += 8;
+        if (t.includes('skills')) score += 7;
+        if (/\d+%|\d+\+/.test(t)) score += 10;
+        if (/architected|engineered|accelerated|automated|reduced|led|optimized/.test(t)) score += 10;
+        if (t.includes('playwright') || t.includes('ci/cd') || t.includes('api')) score += 7;
+        return Math.min(98, score);
+      }
+
+      function enhanceResumeText(raw) {
+        const text = String(raw || '').trim() || DEFAULT_STATE.config.resumeText;
+        let out = text
+          .replace(/\bBuilt end-to-end web automation tests\b/gi, 'Architected and scaled Playwright end-to-end automation suites across 120+ critical user flows, cutting regression time by 45%')
+          .replace(/\bMaintained regression suites and supported CI pipeline runs\b/gi, 'Engineered automated CI/CD quality gates (GitHub Actions / Jenkins) achieving 99.2% release stability with parallel execution')
+          .replace(/\bCollaborated with QA and dev teams to reduce production bugs\b/gi, 'Partnered with cross-functional engineering squads on shift-left testing, reducing escaped production defects by 38%');
+        if (!/ATS ENHANCEMENTS/i.test(out)) {
+          out += `\n\nKEY IMPACT METRICS (AI-ENHANCED)\n- Delivered self-healing locator strategies reducing flaky test failures by 60%.\n- Integrated REST API contract testing alongside UI automation for full-stack coverage.\n- Optimized test execution pipelines to complete full smoke suites in under 6 minutes.`;
+        }
+        return out;
+      }
+
+      function buildTailoredResume(job) {
+        const base = (state.config.resumeText || DEFAULT_STATE.config.resumeText).trim();
+        const lowerBase = base.toLowerCase();
+        const injected = (job.skills || []).filter(sk => !lowerBase.includes(sk.toLowerCase()));
+        const safeCo = job.company.replace(/[^a-zA-Z0-9]+/g, '_');
+        const filename = `Resume_${safeCo}_JD_Tailored.txt`;
+        const tailoredHeader =
+`=== JD-TAILORED RESUME FOR: ${job.title.toUpperCase()} @ ${job.company.toUpperCase()} ===
+Target Location: ${job.location} (${job.workMode}) | Notice: ${state.config.notice} | Expected CTC: ${state.config.ctc}
+
+TAILORED SUMMARY
+Results-driven ${job.title} candidate aligned with ${job.company}'s focus on ${(job.skills || []).slice(0, 4).join(', ')}. Proven ability to deliver scalable, reliable automation and production quality at enterprise speed.
+
+PRIORITY MATCHED SKILLS (Reordered for JD)
+${(job.skills || []).join(' • ')}${injected.length ? `\n[Added JD Keywords: ${injected.join(', ')}]` : ''}
+
+`;
+        return {
+          filename,
+          injected,
+          content: tailoredHeader + base + `\n\nROLE ALIGNMENT NOTE (${job.company})\nDirectly mapped experience to ${job.title} requirements including ${(job.skills || []).slice(0, 3).join(', ')} and ${job.workMode.toLowerCase()} delivery workflows.`
+        };
+      }
+
+      function downloadTextFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast(`Downloaded ${filename}`, 'success');
+      }
+
+      function toast(msg, type = '') {
+        const stack = document.getElementById('toast-stack');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 2800);
+      }
+
+      function logLine(msg, cls = 'log-info') {
+        const box = document.getElementById('console-logs');
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const d = document.createElement('div');
+        d.className = cls;
+        d.textContent = `[${t}] ${msg}`;
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // ==================== RENDER ====================
+      function renderAll() {
+        syncNodeSubtitles();
+        renderChrome();
+        renderMobileFlow();
+        renderDesktopCanvas();
+        renderInspector();
+        renderDrawerJson();
+        renderPortals();
+        renderJobs();
+        if (state.activeView === 'resume') renderResumeView();
+        if (state.activeView === 'tracker') renderTracker();
+      }
+
+      function syncNodeSubtitles() {
+        const connected = state.portals.filter(p => p.connected).map(p => p.name);
+        state.nodes.forEach(n => {
+          if (n.type === 'trigger') n.subtitle = state.config.schedule;
+          if (n.type === 'portals') n.subtitle = connected.length ? connected.slice(0, 2).join(', ') + (connected.length > 2 ? ` +${connected.length - 2}` : '') : 'None Connected';
+          if (n.type === 'search') n.subtitle = `${state.config.role || 'Any'} • ${state.config.location === 'ALL' ? 'All Locs' : state.config.location}`;
+          if (n.type === 'filter') n.subtitle = `Match ≥ ${state.config.minMatch}%${state.config.easyOnly ? ' • Easy' : ''}`;
+          if (n.type === 'resume') n.subtitle = state.config.autoTailorResume ? `Auto-Tailor • ${state.config.resume.slice(0, 14)}` : 'Static Master CV';
+          if (n.type === 'apply') n.subtitle = `Cap ${state.config.dailyCap}/day • ${state.config.notice}`;
+          if (n.type === 'notify') n.subtitle = state.config.webhookChannel;
+        });
+      }
+
+      function renderChrome() {
+        const connectedCount = state.portals.filter(p => p.connected).length;
+        const { matched } = filterJobs(searchJobs());
+        document.getElementById('badge-portals').textContent = String(connectedCount);
+        document.getElementById('badge-jobs').textContent = String(matched.length);
+        document.getElementById('badge-apps').textContent = String(state.applications.length);
+        document.getElementById('strip-cap').textContent = `${state.applications.length} / ${state.config.dailyCap}`;
+
+        const st = document.getElementById('strip-status');
+        st.textContent = state.exec.status === 'running' ? 'Running...' : state.exec.status === 'waiting_hitl' ? 'Approval' : 'Ready';
+        st.className = state.exec.status === 'running' ? 'status-running' : 'status-ready';
+
+        const isBusy = state.exec.status !== 'idle';
+        document.getElementById('btn-run-flow').classList.toggle('hidden', isBusy);
+        document.getElementById('btn-stop-flow').classList.toggle('hidden', !isBusy);
+
+        ['workflow', 'portals', 'jobs', 'resume', 'tracker'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', state.activeView !== v);
+        });
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-nav') === state.activeView);
+        });
+      }
+
+      function nodeCardHtml(node, isAbs = false) {
+        const ns = state.exec.nodeStates[node.id] || {};
+        const classes = ['node-card'];
+        if (isAbs) classes.push('node-card-abs');
+        if (state.selectedNodeId === node.id) classes.push('selected');
+        if (ns.status === 'running') classes.push('running');
+        if (ns.status === 'success') classes.push('success');
+        if (!node.enabled) classes.push('disabled');
+
+        const badge = ns.status === 'running'
+          ? '<span class="node-badge node-badge-run">Running</span>'
+          : (ns.status === 'success' && typeof ns.count === 'number'
+            ? `<span class="node-badge node-badge-ok">${ns.count} items</span>` : '');
+
+        const ports = isAbs ? `
+          ${node.type !== 'trigger' ? '<span class="port-dot port-in"></span>' : ''}
+          ${node.type !== 'notify' && node.type !== 'skip' ? '<span class="port-dot port-out"></span>' : ''}
+        ` : '';
+
+        const style = isAbs ? `style="left:${node.x}px;top:${node.y}px;"` : '';
+        return `
+          <div class="${classes.join(' ')}" data-node-id="${node.id}" ${style}>
+            ${ports}${badge}
+            <div class="node-icon" style="background:${node.accent};">${ICONS[node.icon] || ICONS.zap}</div>
+            <div class="node-meta">
+              <div class="node-title">${esc(node.title)}</div>
+              <div class="node-sub">${esc(node.subtitle)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMobileFlow() {
+        const container = document.getElementById('flow-mobile');
+        if (!container) return;
+        const find = id => state.nodes.find(n => n.id === id);
+        const lineCls = (fromId, toId) => {
+          const fs = state.exec.nodeStates[fromId]?.status;
+          const ts = state.exec.nodeStates[toId]?.status;
+          if (ts === 'running') return 'flow-connector-line active';
+          if (fs === 'success' && ts === 'success') return 'flow-connector-line done';
+          return 'flow-connector-line';
+        };
+
+        const customNodes = state.nodes.filter(n => !['trigger', 'portals', 'search', 'filter', 'apply', 'notify', 'skip'].includes(n.type));
+        let html = '';
+        ['node-trigger', 'node-portals', 'node-search', 'node-filter'].forEach((id, idx, arr) => {
+          const n = find(id);
+          if (!n) return;
+          html += nodeCardHtml(n, false);
+          if (idx < arr.length - 1) {
+            html += `<div class="flow-connector-v"><div class="${lineCls(id, arr[idx + 1])}"></div></div>`;
+          }
+        });
+
+        customNodes.forEach(cn => {
+          html += `<div class="flow-connector-v"><div class="${lineCls('node-filter', cn.id)}"></div></div>`;
+          html += nodeCardHtml(cn, false);
+        });
+
+        const nResume = find('node-resume');
+        const nApply = find('node-apply');
+        const nSkip = find('node-skip');
+        const nNotify = find('node-notify');
+
+        html += `<div class="flow-connector-v"><div class="${lineCls('node-filter', 'node-resume')}"></div><span class="flow-connector-label">Branch</span></div>`;
+        html += `<div class="flow-branch-grid">${nResume ? nodeCardHtml(nResume, false) : ''}${nSkip ? nodeCardHtml(nSkip, false) : ''}</div>`;
+        if (nApply) {
+          html += `<div class="flow-connector-v"><div class="${lineCls('node-resume', 'node-apply')}"></div><span class="flow-connector-label">Tailored</span></div>`;
+          html += nodeCardHtml(nApply, false);
+        }
+        if (nNotify) {
+          html += `<div class="flow-connector-v"><div class="${lineCls('node-apply', 'node-notify')}"></div></div>`;
+          html += nodeCardHtml(nNotify, false);
+        }
+        container.innerHTML = html;
+      }
+
+      function renderDesktopCanvas() {
+        const nodesEl = document.getElementById('canvas-nodes');
+        if (!nodesEl) return;
+        nodesEl.innerHTML = state.nodes.map(n => nodeCardHtml(n, true)).join('');
+        drawWires();
+      }
+
+      function drawWires() {
+        const svg = document.getElementById('canvas-wires');
+        if (!svg) return;
+        const W = 180, H = 62;
+        svg.innerHTML = state.edges.map(e => {
+          const a = state.nodes.find(n => n.id === e.from);
+          const b = state.nodes.find(n => n.id === e.to);
+          if (!a || !b) return '';
+          const x1 = a.x + W, y1 = a.y + H / 2;
+          const x2 = b.x, y2 = b.y + H / 2;
+          let d;
+          if (x2 >= x1 - 10) {
+            const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
+            d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+          } else {
+            const my = (y1 + y2) / 2;
+            d = `M ${x1} ${y1} C ${x1 + 50} ${y1}, ${x1 + 50} ${my}, ${(x1 + x2) / 2} ${my} S ${x2 - 50} ${y2}, ${x2} ${y2}`;
+          }
+          const fs = state.exec.nodeStates[a.id]?.status;
+          const ts = state.exec.nodeStates[b.id]?.status;
+          const cls = ts === 'running' ? 'wire-active' : (fs === 'success' && ts === 'success' ? 'wire-done' : '');
+          const stroke = cls ? '' : 'stroke="#cbd5e1"';
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 8;
+          return `<path d="${d}" fill="none" stroke-width="2.5" ${stroke} class="${cls}" />` +
+            (e.label ? `<rect x="${mx - 24}" y="${my - 14}" width="48" height="16" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="${mx}" y="${my - 3}" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">${esc(e.label)}</text>` : '');
+        }).join('');
+      }
+
+      function renderInspector() {
+        const node = state.nodes.find(n => n.id === state.selectedNodeId) || state.nodes[0];
+        if (!node) return;
+        const ib = document.getElementById('insp-icon');
+        ib.style.background = node.accent;
+        ib.innerHTML = ICONS[node.icon] || ICONS.zap;
+        document.getElementById('insp-title').textContent = node.title;
+        document.getElementById('insp-sub').textContent = `Node ID: ${node.id}`;
+        document.getElementById('insp-enabled').checked = !!node.enabled;
+
+        const body = document.getElementById('inspector-body');
+        if (node.type === 'trigger') {
+          body.innerHTML = `
+            <div class="field">
+              <label for="cfg-schedule">Run Schedule</label>
+              <select id="cfg-schedule" class="select">
+                ${['Manual Only', 'Every 2 Hours', 'Every 4 Hours', 'Daily 9:00 AM IST', 'Weekdays 8:30 AM IST'].map(o => `<option value="${o}" ${state.config.schedule === o ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </div>
+            <div class="hint-box">Starts the multi-portal search and apply flow on schedule or whenever you tap <strong>Execute Flow</strong>.</div>
+          `;
+        } else if (node.type === 'portals') {
+          body.innerHTML = `
+            <div style="font-size:12px;color:#475569;">Enable which portals this flow searches:</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${state.portals.map(p => `
+                <label class="toggle-row ${p.connected ? 'connected' : ''}">
+                  <div style="display:flex;align-items:center;gap:9px;">
+                    <span class="portal-avatar" style="width:28px;height:28px;border-radius:7px;font-size:11px;background:${p.color};">${esc(p.badge)}</span>
+                    <div>
+                      <div style="font-size:12.5px;font-weight:700;">${esc(p.name)}</div>
+                      <div style="font-size:10.5px;color:#64748b;">Limit: ${p.dailyLimit}/day</div>
+                    </div>
+                  </div>
+                  <input type="checkbox" data-toggle-portal="${p.id}" ${p.connected ? 'checked' : ''} />
+                </label>
+              `).join('')}
+            </div>
+            <button type="button" data-nav="portals" class="btn btn-soft">Manage Credentials &amp; Limits</button>
+          `;
+        } else if (node.type === 'search') {
+          const count = searchJobs().length;
+          body.innerHTML = `
+            <div class="field">
+              <label for="cfg-role">Role / Keywords</label>
+              <input id="cfg-role" type="text" class="input" value="${esc(state.config.role)}" placeholder="e.g. Automation, Playwright, React" />
+            </div>
+            <div class="field">
+              <label for="cfg-loc">Target Location</label>
+              <select id="cfg-loc" class="select">
+                ${['ALL', 'Bengaluru', 'Hyderabad', 'Pune', 'Chennai', 'Mumbai', 'Remote'].map(l => `<option value="${l}" ${state.config.location === l ? 'selected' : ''}>${l === 'ALL' ? 'All Locations (India & Remote)' : l}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfg-mode">Work Mode</label>
+              <select id="cfg-mode" class="select">
+                ${['ALL', 'Remote', 'Hybrid', 'On-site'].map(m => `<option value="${m}" ${state.config.workMode === m ? 'selected' : ''}>${m === 'ALL' ? 'Any Work Mode' : m}</option>`).join('')}
+              </select>
+            </div>
+            <div class="hint-box">Live match preview: <strong>${count} openings</strong> found across connected portals.</div>
+          `;
+        } else if (node.type === 'filter') {
+          body.innerHTML = `
+            <div class="field">
+              <div class="range-row"><span>Minimum Match Score</span><span id="cfg-match-lbl" style="color:var(--primary);">${state.config.minMatch}%</span></div>
+              <input id="cfg-match" type="range" min="0" max="95" step="5" value="${state.config.minMatch}" />
+            </div>
+            <label class="toggle-row">
+              <span>Easy Apply / 1-Click only</span>
+              <input id="cfg-easy" type="checkbox" ${state.config.easyOnly ? 'checked' : ''} />
+            </label>
+            <div class="field">
+              <label>Your Skill Profile</label>
+              <div class="chips-wrap">
+                ${state.config.skills.map(sk => `<span class="chip">${esc(sk)} <button type="button" data-del-skill="${esc(sk)}">&times;</button></span>`).join('')}
+              </div>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <input id="cfg-new-skill" type="text" class="input" placeholder="Add skill..." style="padding:7px 10px;font-size:12px;" />
+                <button type="button" id="btn-add-skill" class="btn btn-primary btn-sm">Add</button>
+              </div>
+            </div>
+          `;
+        } else if (node.type === 'resume') {
+          const ats = calcAtsScore(state.config.resumeText);
+          body.innerHTML = `
+            <div class="field">
+              <label>Master Resume File</label>
+              <div class="info-box" style="font-weight:700;color:var(--text);">${esc(state.config.resume)}</div>
+            </div>
+            <label class="toggle-row connected">
+              <span>Auto-Tailor Resume per JD</span>
+              <input id="cfg-autotailor" type="checkbox" ${state.config.autoTailorResume ? 'checked' : ''} />
+            </label>
+            <div class="ats-meter">
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
+                  <span>ATS Score</span><span style="color:var(--primary);">${ats} / 100</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${ats}%;background:#db2777;"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="btn-insp-enhance" class="btn btn-primary btn-sm" style="flex:1;">✦ Enhance Now</button>
+              <button type="button" data-nav="resume" class="btn btn-soft btn-sm" style="flex:1;">Open Studio</button>
+            </div>
+          `;
+        } else if (node.type === 'apply') {
+          body.innerHTML = `
+            <div class="field">
+              <label for="cfg-resume">Resume Profile</label>
+              <select id="cfg-resume" class="select">
+                ${['Resume_Senior_Automation_Playwright_2026.pdf', 'Resume_FullStack_Lead_2026.pdf', 'Resume_SDET_AI_Testing_2026.pdf'].map(r => `<option value="${r}" ${state.config.resume === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="field">
+                <label for="cfg-notice">Notice Period</label>
+                <select id="cfg-notice" class="select">
+                  ${['Immediate', '15 Days', '30 Days', '60 Days'].map(n => `<option value="${n}" ${state.config.notice === n ? 'selected' : ''}>${n}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfg-ctc">Expected CTC</label>
+                <input id="cfg-ctc" type="text" class="input" value="${esc(state.config.ctc)}" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="range-row"><span>Daily Global Cap</span><span id="cfg-cap-lbl" style="color:var(--success);">${state.config.dailyCap}/day</span></div>
+              <input id="cfg-cap" type="range" min="10" max="100" step="5" value="${state.config.dailyCap}" />
+            </div>
+          `;
+        } else if (node.type === 'notify') {
+          body.innerHTML = `
+            <div class="field">
+              <label for="cfg-webhook">Summary Channel</label>
+              <select id="cfg-webhook" class="select">
+                ${['Slack + Email Digest', 'Telegram Bot Alert', 'Email Summary Only', 'Custom Webhook POST'].map(w => `<option value="${w}" ${state.config.webhookChannel === w ? 'selected' : ''}>${w}</option>`).join('')}
+              </select>
+            </div>
+            <div class="hint-box">Logs every submitted application in the <strong>Tracker</strong> tab and triggers a completion digest.</div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="hint-box">Custom node <strong>${esc(node.title)}</strong> is active in your pipeline.</div>
+            <button type="button" data-del-node="${node.id}" class="btn btn-danger-soft">Remove Node</button>
+          `;
+        }
+      }
+
+      function renderDrawerJson() {
+        const node = state.nodes.find(n => n.id === state.selectedNodeId);
+        const out = document.getElementById('console-json');
+        if (!out || !node) return;
+        const ns = state.exec.nodeStates[node.id];
+        out.textContent = ns && ns.output
+          ? JSON.stringify(ns.output, null, 2)
+          : `// No execution output yet for "${node.title}".\n// Tap "Execute Flow" to inspect JSON data flowing through this node.`;
+      }
+
+      // ==================== EXECUTION ENGINE ====================
+      function clearTimers() {
+        state.exec.timers.forEach(t => clearTimeout(t));
+        state.exec.timers = [];
+      }
+
+      function stopFlow() {
+        clearTimers();
+        state.exec.status = 'idle';
+        document.getElementById('modal-hitl').classList.add('hidden');
+        logLine('[n8n-engine] Flow stopped by user.', 'log-warn');
+        renderAll();
+      }
+
+      function executeFlow() {
+        clearTimers();
+        state.exec.status = 'running';
+        state.exec.nodeStates = {};
+        state.activeView = 'workflow';
+        renderAll();
+
+        const connected = state.portals.filter(p => p.connected);
+        if (!connected.length) {
+          state.exec.status = 'idle';
+          logLine('[Portal Access] Error: connect at least one portal first.', 'log-err');
+          toast('Connect at least one portal first.', 'warning');
+          renderAll();
+          return;
+        }
+
+        const searched = searchJobs();
+        const { matched, skipped } = filterJobs(searched);
+        logLine('--- Executing Multi-Portal Apply Pipeline ---', 'log-step');
+
+        const steps = [
+          {
+            id: 'node-trigger', delay: 400,
+            fn: () => {
+              logLine(`[Trigger] Fired (${state.config.schedule}).`, 'log-info');
+              return { count: 1, output: { schedule: state.config.schedule, startedAt: new Date().toISOString() } };
+            }
+          },
+          {
+            id: 'node-portals', delay: 550,
+            fn: () => {
+              logLine(`[Portals] Authorized: ${connected.map(p => p.name).join(', ')}.`, 'log-step');
+              return { count: connected.length, output: connected.map(p => ({ portal: p.name, account: p.account, dailyLimit: p.dailyLimit })) };
+            }
+          },
+          {
+            id: 'node-search', delay: 650,
+            fn: () => {
+              logLine(`[Job Search] Fetched ${searched.length} jobs for "${state.config.role || 'Any'}" (${state.config.location}).`, 'log-step');
+              return { count: searched.length, output: searched.map(j => ({ title: j.title, company: j.company, portal: j.portal, match: j.matchScore })) };
+            }
+          },
+          {
+            id: 'node-filter', delay: 600,
+            fn: () => {
+              logLine(`[AI Match Gate] ${matched.length} matched (≥${state.config.minMatch}%), ${skipped.length} skipped.`, 'log-info');
+              state.exec.nodeStates['node-skip'] = { status: 'success', count: skipped.length, output: skipped };
+              return { count: matched.length, output: { matchedCount: matched.length, skippedCount: skipped.length } };
+            }
+          }
+        ];
+
+        if (state.nodes.find(n => n.id === 'node-resume' && n.enabled)) {
+          steps.push({
+            id: 'node-resume', delay: 700,
+            fn: () => {
+              const preview = matched.map(j => {
+                const t = buildTailoredResume(j);
+                return { job: `${j.title} @ ${j.company}`, tailoredFile: t.filename, addedKeywords: t.injected };
+              });
+              logLine(`[Resume AI Tailor] ${state.config.autoTailorResume ? `Tailored ${matched.length} unique resumes to match each JD.` : 'Using master resume as-is.'}`, 'log-step');
+              return { count: matched.length, output: preview };
+            }
+          });
+        }
+
+        state.nodes
+          .filter(n => !['trigger', 'portals', 'search', 'filter', 'resume', 'apply', 'notify', 'skip'].includes(n.type) && n.enabled)
+          .forEach(cn => steps.push({
+            id: cn.id, delay: 500,
+            fn: () => {
+              logLine(`[${cn.title}] Processed ${matched.length} items.`, 'log-step');
+              return { count: matched.length, output: { node: cn.title, processed: matched.length } };
+            }
+          }));
+
+        let idx = 0;
+        function nextStep() {
+          if (state.exec.status !== 'running') return;
+          if (idx >= steps.length) {
+            if (document.getElementById('wf-hitl').checked && matched.length > 0) {
+              state.exec.status = 'waiting_hitl';
+              state.exec.pendingJobs = matched;
+              openHitl(matched);
+              renderAll();
+              return;
+            }
+            applyBatch(matched);
+            return;
+          }
+          const st = steps[idx];
+          const node = state.nodes.find(n => n.id === st.id);
+          if (!node || !node.enabled) { idx++; nextStep(); return; }
+          state.exec.nodeStates[st.id] = { status: 'running' };
+          renderAll();
+          const t = setTimeout(() => {
+            if (state.exec.status !== 'running') return;
+            const res = st.fn();
+            state.exec.nodeStates[st.id] = { status: 'success', ...res };
+            idx++;
+            renderAll();
+            nextStep();
+          }, st.delay);
+          state.exec.timers.push(t);
+        }
+        nextStep();
+      }
+
+      function openHitl(jobs) {
+        document.getElementById('hitl-count').textContent = String(jobs.length);
+        document.getElementById('hitl-list').innerHTML = jobs.map(j => {
+          const p = getPortal(j.portal);
+          return `<div class="info-box" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;">
+            <div><strong>${esc(j.title)}</strong><div style="font-size:11px;color:#64748b;">${esc(j.company)} • ${esc(j.location)}</div></div>
+            <span class="portal-pill" style="background:${p.color};">${esc(p.name)}</span>
+          </div>`;
+        }).join('');
+        document.getElementById('modal-hitl').classList.remove('hidden');
+      }
+
+      function applyBatch(jobs) {
+        state.exec.status = 'running';
+        state.exec.nodeStates['node-apply'] = { status: 'running' };
+        renderAll();
+
+        const t1 = setTimeout(() => {
+          if (state.exec.status !== 'running') return;
+          const submitted = [];
+          jobs.forEach(j => {
+            const p = getPortal(j.portal);
+            if (state.applications.length >= state.config.dailyCap) return;
+            if (p.usedToday >= p.dailyLimit) return;
+            const tailored = state.config.autoTailorResume ? buildTailoredResume(j) : { filename: state.config.resume, injected: [], content: state.config.resumeText };
+            const rec = {
+              id: `app-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+              jobId: j.id,
+              title: j.title,
+              company: j.company,
+              portal: j.portal,
+              location: j.location,
+              matchScore: j.matchScore,
+              resumeFile: tailored.filename,
+              resumeContent: tailored.content,
+              injectedKeywords: tailored.injected,
+              trackingId: `AF-${Math.floor(1000 + Math.random() * 9000)}`,
+              appliedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              status: 'Applied'
+            };
+            state.applications.unshift(rec);
+            p.usedToday++;
+            submitted.push(rec);
+            logLine(`[Auto-Apply] Submitted ${j.title} @ ${j.company} (${p.name})`, 'log-ok');
+          });
+          saveState();
+          state.exec.nodeStates['node-apply'] = { status: 'success', count: submitted.length, output: submitted };
+          state.exec.nodeStates['node-notify'] = { status: 'running' };
+          renderAll();
+
+          const t2 = setTimeout(() => {
+            state.exec.nodeStates['node-notify'] = { status: 'success', count: submitted.length, output: { channel: state.config.webhookChannel, count: submitted.length } };
+            state.exec.status = 'idle';
+            logLine(`[Tracker & Alert] Done! Sent summary via ${state.config.webhookChannel}.`, 'log-ok');
+            toast(submitted.length ? `Applied to ${submitted.length} jobs!` : 'Done — no new eligible jobs.', submitted.length ? 'success' : '');
+            renderAll();
+          }, 500);
+          state.exec.timers.push(t2);
+        }, 700);
+        state.exec.timers.push(t1);
+      }
+
+      // ==================== OTHER VIEWS ====================
+      function renderPortals() {
+        document.getElementById('portals-grid').innerHTML = state.portals.map(p => `
+          <div class="card ${p.connected ? 'connected' : ''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="portal-avatar" style="background:${p.color};">${esc(p.badge)}</div>
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${esc(p.name)}</div>
+                  <div style="font-size:11px;font-weight:700;color:${p.connected ? '#059669' : '#94a3b8'};">${p.connected ? '● Connected' : '○ Disconnected'}</div>
+                </div>
+              </div>
+              <span style="font-size:11px;font-weight:700;color:#64748b;">${p.usedToday}/${p.dailyLimit}</span>
+            </div>
+            <div class="info-box">
+              <div>Account: <strong style="color:#0f172a;">${esc(p.account || 'Not connected')}</strong></div>
+              <div>Mode: <strong style="color:#0f172a;">${esc(p.method)}</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" data-open-portal="${p.id}" class="btn ${p.connected ? 'btn-outline' : 'btn-primary'}" style="flex:1;">${p.connected ? 'Configure' : 'Connect Portal'}</button>
+              ${p.connected ? `<button type="button" data-revoke-portal="${p.id}" class="btn btn-danger-soft">Revoke</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderJobs() {
+        const r = document.getElementById('jobs-role');
+        if (document.activeElement !== r) r.value = state.config.role;
+        document.getElementById('jobs-loc').value = state.config.location;
+        document.getElementById('jobs-mode').value = state.config.workMode;
+
+        const jobs = searchJobs();
+        const grid = document.getElementById('jobs-grid');
+        if (!jobs.length) {
+          grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:#64748b;padding:30px;">No jobs match your current filters. Try clearing Role or connecting more portals.</div>`;
+          return;
+        }
+        grid.innerHTML = jobs.map(j => {
+          const p = getPortal(j.portal);
+          const done = isApplied(j.id);
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div style="min-width:0;">
+                  <div style="font-size:14px;font-weight:800;color:var(--text);">${esc(j.title)}</div>
+                  <div style="font-size:12px;color:#64748b;margin-top:3px;">${esc(j.company)} • ${esc(j.location)} (${esc(j.workMode)}) • ${esc(j.salary)}</div>
+                </div>
+                <span class="match-pill">${j.matchScore}%</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #f1f5f9;">
+                <div class="chips-wrap">
+                  <span class="portal-pill" style="background:${p.color};">${esc(p.name)}</span>
+                  ${j.skills.slice(0, 3).map(s => `<span class="chip chip-muted">${esc(s)}</span>`).join('')}
+                </div>
+                ${done
+                  ? '<span class="applied-pill">✓ Applied</span>'
+                  : `<button type="button" data-quick-apply="${j.id}" class="btn btn-primary btn-sm">1-Click Apply</button>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderResumeView() {
+        document.getElementById('res-file-badge').textContent = state.config.resume;
+        const txtEl = document.getElementById('res-master-text');
+        if (document.activeElement !== txtEl) txtEl.value = state.config.resumeText;
+        document.getElementById('res-auto-tailor').checked = !!state.config.autoTailorResume;
+
+        const ats = calcAtsScore(state.config.resumeText);
+        document.getElementById('res-ats-score').textContent = `${ats} / 100`;
+        document.getElementById('res-ats-bar').style.width = `${ats}%`;
+
+        const sel = document.getElementById('tailor-job-select');
+        sel.innerHTML = JOBS_CATALOG.map(j => `<option value="${j.id}" ${state.tailorJobId === j.id ? 'selected' : ''}>${esc(j.title)} — ${esc(j.company)} (${esc(j.location)})</option>`).join('');
+
+        const job = JOBS_CATALOG.find(j => j.id === state.tailorJobId) || JOBS_CATALOG[0];
+        const tailored = buildTailoredResume(job);
+        const boost = Math.min(24, Math.max(8, tailored.injected.length * 6 + 8));
+        document.getElementById('tailor-boost-chip').textContent = `+${boost}% JD Fit`;
+        document.getElementById('tailor-keywords-info').innerHTML = `
+          <div><strong>JD Skills Target:</strong> ${esc(job.skills.join(', '))}</div>
+          <div><strong>Keywords Auto-Injected:</strong> ${tailored.injected.length ? esc(tailored.injected.join(', ')) : 'All core keywords already present!'}</div>
+          <div><strong>Output File:</strong> ${esc(tailored.filename)}</div>
+        `;
+        document.getElementById('tailor-preview-box').textContent = tailored.content;
+      }
+
+      function renderTracker() {
+        const total = state.applications.length;
+        const avg = total ? Math.round(state.applications.reduce((s, a) => s + a.matchScore, 0) / total) : 0;
+        const hot = state.applications.filter(a => a.status === 'Shortlisted' || a.status === 'Interview').length;
+
+        document.getElementById('tracker-kpis').innerHTML = [
+          { label: 'Submitted', val: total, color: 'var(--primary)' },
+          { label: 'Active Portals', val: state.portals.filter(p => p.connected).length, color: 'var(--success)' },
+          { label: 'Avg Match', val: total ? `${avg}%` : '—', color: '#0284c7' },
+          { label: 'Interviews', val: hot, color: '#d97706' }
+        ].map(k => `<div class="card"><div class="kpi-label">${k.label}</div><div class="kpi-val" style="color:${k.color};">${k.val}</div></div>`).join('');
+
+        // CSS Bar Charts (100% self-contained)
+        const maxP = Math.max(1, ...state.portals.map(p => state.applications.filter(a => a.portal === p.id).length));
+        document.getElementById('chart-portals').innerHTML = state.portals.map(p => {
+          const c = state.applications.filter(a => a.portal === p.id).length;
+          return `<div class="bar-row"><div class="bar-meta"><span>${esc(p.name)}</span><span>${c}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(c / maxP) * 100}%;background:${p.color};"></div></div></div>`;
+        }).join('');
+
+        const stages = [
+          { name: 'Applied', color: '#4f46e5' },
+          { name: 'Viewed', color: '#0ea5e9' },
+          { name: 'Shortlisted', color: '#f59e0b' },
+          { name: 'Interview', color: '#10b981' },
+          { name: 'Failed', color: '#ef4444' }
+        ];
+        const maxS = Math.max(1, total);
+        document.getElementById('chart-stages').innerHTML = stages.map(s => {
+          const c = state.applications.filter(a => a.status === s.name).length;
+          return `<div class="bar-row"><div class="bar-meta"><span>${s.name}</span><span>${c}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(c / maxS) * 100}%;background:${s.color};"></div></div></div>`;
+        }).join('');
+
+        const tbody = document.getElementById('tracker-tbody');
+        if (!total) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:28px;">No applications yet. Run <strong>Execute Flow</strong> on the Workflow tab.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.applications.map(a => {
+          const p = getPortal(a.portal);
+          return `<tr>
+            <td><strong>${esc(a.title)}</strong><div style="font-size:11px;color:#64748b;">${esc(a.company)} • ${esc(a.trackingId)}</div></td>
+            <td><span class="portal-pill" style="background:${p.color};">${esc(p.name)}</span></td>
+            <td>${esc(a.location)}</td>
+            <td style="font-weight:800;color:var(--primary);">${a.matchScore}%</td>
+            <td><button type="button" data-view-resume="${a.id}" class="btn btn-soft btn-sm">${esc((a.resumeFile || 'Master_Resume').slice(0, 18))}</button></td>
+            <td style="color:#64748b;">${esc(a.appliedAt)}</td>
+            <td><select data-app-status="${a.id}" class="select" style="padding:5px 8px;font-size:11.5px;width:auto;">
+              ${['Applied', 'Viewed', 'Shortlisted', 'Interview', 'Failed'].map(st => `<option value="${st}" ${a.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select></td>
+            <td style="text-align:right;"><button type="button" data-del-app="${a.id}" class="btn btn-danger-soft btn-sm">✕</button></td>
+          </tr>`;
+        }).join('');
+      }
+
+      // ==================== DRAG NODES ON DESKTOP ====================
+      function bindDrag() {
+        const stage = document.getElementById('canvas-stage');
+        let drag = null;
+        stage.addEventListener('pointerdown', e => {
+          const el = e.target.closest('.node-card-abs');
+          if (!el) return;
+          const node = state.nodes.find(n => n.id === el.getAttribute('data-node-id'));
+          if (!node) return;
+          state.selectedNodeId = node.id;
+          renderInspector();
+          renderDrawerJson();
+          document.querySelectorAll('.node-card').forEach(c => c.classList.toggle('selected', c.getAttribute('data-node-id') === node.id));
+          drag = { node, el, sx: e.clientX, sy: e.clientY, ox: node.x, oy: node.y };
+          el.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener('pointermove', e => {
+          if (!drag) return;
+          drag.node.x = Math.max(10, Math.min(685, drag.ox + (e.clientX - drag.sx)));
+          drag.node.y = Math.max(10, Math.min(315, drag.oy + (e.clientY - drag.sy)));
+          drag.el.style.left = `${drag.node.x}px`;
+          drag.el.style.top = `${drag.node.y}px`;
+          drawWires();
+        });
+        stage.addEventListener('pointerup', () => { drag = null; });
+        stage.addEventListener('pointercancel', () => { drag = null; });
+      }
+
+      // ==================== EXPORTS ====================
+      function exportJson() {
+        const payload = {
+          name: 'JobPilot — n8n Job Apply Automation',
+          active: true,
+          nodes: state.nodes.map(n => ({ id: n.id, name: n.title, type: n.type, position: [n.x, n.y], disabled: !n.enabled })),
+          config: state.config,
+          portals: state.portals.filter(p => p.connected).map(p => ({ id: p.id, name: p.name, dailyLimit: p.dailyLimit }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'jobpilot-n8n-workflow.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Exported n8n workflow JSON!', 'success');
+      }
+
+      function exportCsv() {
+        if (!state.applications.length) return toast('No applications to export yet.', 'warning');
+        const head = 'Tracking ID,Title,Company,Portal,Location,Match %,Status,Applied';
+        const rows = state.applications.map(a => [a.trackingId, a.title, a.company, getPortal(a.portal).name, a.location, a.matchScore, a.status, a.appliedAt].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        const blob = new Blob([[head, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'jobpilot-applications.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Exported CSV!', 'success');
+      }
+
+      // ==================== EVENTS ====================
+      function bindEvents() {
+        bindDrag();
+
+        document.addEventListener('click', e => {
+          const nav = e.target.closest('[data-nav]');
+          if (nav) {
+            state.activeView = nav.getAttribute('data-nav');
+            renderAll();
+            return;
+          }
+          const close = e.target.closest('[data-close]');
+          if (close) {
+            document.getElementById(close.getAttribute('data-close')).classList.add('hidden');
+            return;
+          }
+          const mobileNode = e.target.closest('#flow-mobile [data-node-id]');
+          if (mobileNode) {
+            state.selectedNodeId = mobileNode.getAttribute('data-node-id');
+            renderAll();
+          }
+        });
+
+        document.getElementById('btn-run-flow').addEventListener('click', executeFlow);
+        document.getElementById('btn-stop-flow').addEventListener('click', stopFlow);
+        document.getElementById('btn-export-json').addEventListener('click', exportJson);
+        document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+        document.getElementById('btn-add-node').addEventListener('click', () => document.getElementById('modal-add-node').classList.remove('hidden'));
+        document.getElementById('btn-reset-layout').addEventListener('click', () => {
+          state.nodes = clone(DEFAULT_NODES);
+          state.edges = clone(DEFAULT_EDGES);
+          renderAll();
+          toast('Layout reset.');
+        });
+
+        document.querySelectorAll('[data-add-tpl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = btn.getAttribute('data-add-tpl');
+            const map = {
+              cover_letter: { title: 'AI Cover Letter', subtitle: 'Tailor Note', icon: 'sparkles', accent: '#7c3aed' },
+              rate_limiter: { title: 'Anti-Ban Wait', subtitle: 'Random Delay', icon: 'timer', accent: '#d97706' },
+              sheets_sync: { title: 'Sheets Sync', subtitle: 'Append Row', icon: 'table', accent: '#059669' },
+              slack_notify: { title: 'Slack Webhook', subtitle: 'Post Digest', icon: 'bell', accent: '#0284c7' }
+            };
+            const d = map[t];
+            const id = `node-${t}-${Date.now()}`;
+            state.nodes.push({ id, type: t, ...d, x: 452, y: 152, enabled: true });
+            state.edges.push({ from: 'node-filter', to: id, label: '' });
+            state.edges.push({ from: id, to: 'node-apply', label: '' });
+            state.selectedNodeId = id;
+            document.getElementById('modal-add-node').classList.add('hidden');
+            renderAll();
+            toast(`Added "${d.title}" node!`, 'success');
+          });
+        });
+
+        document.querySelectorAll('[data-dtab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-dtab');
+            document.querySelectorAll('[data-dtab]').forEach(b => b.classList.toggle('active', b === btn));
+            document.getElementById('console-logs').classList.toggle('hidden', tab !== 'logs');
+            document.getElementById('console-json').classList.toggle('hidden', tab !== 'json');
+            renderDrawerJson();
+          });
+        });
+
+        document.getElementById('btn-clear-log').addEventListener('click', () => {
+          document.getElementById('console-logs').innerHTML = '<div class="log-info">[n8n-engine] Log cleared.</div>';
+        });
+
+        document.getElementById('insp-enabled').addEventListener('change', e => {
+          const n = state.nodes.find(x => x.id === state.selectedNodeId);
+          if (n) { n.enabled = e.target.checked; renderMobileFlow(); renderDesktopCanvas(); }
+        });
+
+        const insp = document.getElementById('inspector-body');
+        insp.addEventListener('input', e => {
+          if (e.target.id === 'cfg-role') { state.config.role = e.target.value; saveState(); syncNodeSubtitles(); renderMobileFlow(); renderDesktopCanvas(); renderChrome(); }
+          if (e.target.id === 'cfg-match') { state.config.minMatch = Number(e.target.value); document.getElementById('cfg-match-lbl').textContent = `${state.config.minMatch}%`; saveState(); syncNodeSubtitles(); renderMobileFlow(); renderDesktopCanvas(); renderChrome(); }
+          if (e.target.id === 'cfg-cap') { state.config.dailyCap = Number(e.target.value); document.getElementById('cfg-cap-lbl').textContent = `${state.config.dailyCap}/day`; saveState(); syncNodeSubtitles(); renderMobileFlow(); renderDesktopCanvas(); renderChrome(); }
+          if (e.target.id === 'cfg-ctc') { state.config.ctc = e.target.value; saveState(); }
+        });
+        insp.addEventListener('change', e => {
+          if (e.target.id === 'cfg-schedule') { state.config.schedule = e.target.value; saveState(); renderAll(); }
+          if (e.target.id === 'cfg-loc') { state.config.location = e.target.value; saveState(); renderAll(); }
+          if (e.target.id === 'cfg-mode') { state.config.workMode = e.target.value; saveState(); renderAll(); }
+          if (e.target.id === 'cfg-easy') { state.config.easyOnly = e.target.checked; saveState(); renderAll(); }
+          if (e.target.id === 'cfg-resume') { state.config.resume = e.target.value; saveState(); renderAll(); }
+          if (e.target.id === 'cfg-notice') { state.config.notice = e.target.value; saveState(); renderAll(); }
+          if (e.target.id === 'cfg-webhook') { state.config.webhookChannel = e.target.value; saveState(); renderAll(); }
+          const pid = e.target.getAttribute('data-toggle-portal');
+          if (pid) { getPortal(pid).connected = e.target.checked; saveState(); renderAll(); }
+        });
+        insp.addEventListener('click', e => {
+          if (e.target.id === 'btn-add-skill') {
+            const v = document.getElementById('cfg-new-skill').value.trim();
+            if (v && !state.config.skills.some(s => s.toLowerCase() === v.toLowerCase())) {
+              state.config.skills.push(v); saveState(); renderAll();
+            }
+          }
+          const ds = e.target.closest('[data-del-skill]');
+          if (ds) { state.config.skills = state.config.skills.filter(s => s !== ds.getAttribute('data-del-skill')); saveState(); renderAll(); }
+          const dn = e.target.closest('[data-del-node]');
+          if (dn) {
+            const id = dn.getAttribute('data-del-node');
+            state.nodes = state.nodes.filter(n => n.id !== id);
+            state.edges = state.edges.filter(ed => ed.from !== id && ed.to !== id);
+            state.selectedNodeId = 'node-search';
+            renderAll();
+            toast('Node removed.');
+          }
+        });
+
+        document.getElementById('portals-grid').addEventListener('click', e => {
+          const open = e.target.closest('[data-open-portal]');
+          if (open) {
+            const p = getPortal(open.getAttribute('data-open-portal'));
+            state.editingPortalId = p.id;
+            document.getElementById('mp-title').textContent = `Authorize ${p.name}`;
+            document.getElementById('mp-method').value = p.method;
+            document.getElementById('mp-account').value = p.account || 'candidate.pro@gmail.com';
+            document.getElementById('mp-limit').value = p.dailyLimit;
+            document.getElementById('mp-limit-val').textContent = `${p.dailyLimit} / day`;
+            document.getElementById('modal-portal').classList.remove('hidden');
+            return;
+          }
+          const rev = e.target.closest('[data-revoke-portal]');
+          if (rev) { getPortal(rev.getAttribute('data-revoke-portal')).connected = false; saveState(); renderAll(); toast('Portal disconnected.'); }
+        });
+
+        document.getElementById('mp-limit').addEventListener('input', e => {
+          document.getElementById('mp-limit-val').textContent = `${e.target.value} / day`;
+        });
+        document.getElementById('btn-save-portal').addEventListener('click', () => {
+          const p = getPortal(state.editingPortalId);
+          p.method = document.getElementById('mp-method').value;
+          p.account = document.getElementById('mp-account').value.trim() || 'candidate.pro@gmail.com';
+          p.dailyLimit = Number(document.getElementById('mp-limit').value) || 20;
+          p.connected = true;
+          saveState();
+          document.getElementById('modal-portal').classList.add('hidden');
+          renderAll();
+          toast(`${p.name} authorized!`, 'success');
+        });
+
+        document.getElementById('btn-hitl-approve').addEventListener('click', () => {
+          document.getElementById('modal-hitl').classList.add('hidden');
+          applyBatch(state.exec.pendingJobs);
+        });
+        document.getElementById('btn-hitl-abort').addEventListener('click', stopFlow);
+
+        document.getElementById('jobs-role').addEventListener('input', e => { state.config.role = e.target.value; saveState(); renderAll(); });
+        document.getElementById('jobs-loc').addEventListener('change', e => { state.config.location = e.target.value; saveState(); renderAll(); });
+        document.getElementById('jobs-mode').addEventListener('change', e => { state.config.workMode = e.target.value; saveState(); renderAll(); });
+        document.getElementById('btn-run-jobs').addEventListener('click', executeFlow);
+
+        document.getElementById('jobs-grid').addEventListener('click', e => {
+          const b = e.target.closest('[data-quick-apply]');
+          if (!b) return;
+          const j = JOBS_CATALOG.find(x => x.id === b.getAttribute('data-quick-apply'));
+          if (!j || isApplied(j.id)) return;
+          const p = getPortal(j.portal);
+          const tailored = state.config.autoTailorResume ? buildTailoredResume(j) : { filename: state.config.resume, injected: [], content: state.config.resumeText };
+          state.applications.unshift({
+            id: `app-${Date.now()}`,
+            jobId: j.id,
+            title: j.title,
+            company: j.company,
+            portal: j.portal,
+            location: j.location,
+            matchScore: computeMatch(j),
+            resumeFile: tailored.filename,
+            resumeContent: tailored.content,
+            injectedKeywords: tailored.injected,
+            trackingId: `AF-${Math.floor(1000 + Math.random() * 9000)}`,
+            appliedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: 'Applied'
+          });
+          p.usedToday++;
+          saveState();
+          renderAll();
+          toast(`Applied to ${j.company} via ${p.name}!`, 'success');
+        });
+
+        document.getElementById('tracker-tbody').addEventListener('change', e => {
+          const sel = e.target.closest('[data-app-status]');
+          if (!sel) return;
+          const a = state.applications.find(x => x.id === sel.getAttribute('data-app-status'));
+          if (a) { a.status = sel.value; saveState(); renderTracker(); }
+        });
+        document.getElementById('tracker-tbody').addEventListener('click', e => {
+          const d = e.target.closest('[data-del-app]');
+          if (!d) return;
+          state.applications = state.applications.filter(x => x.id !== d.getAttribute('data-del-app'));
+          saveState();
+          renderAll();
+        });
+        // Resume Studio bindings
+        document.getElementById('res-file-input').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          state.config.resume = file.name;
+          if (file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              state.config.resumeText = String(ev.target.result || '');
+              saveState();
+              renderAll();
+              toast(`Uploaded ${file.name}!`, 'success');
+            };
+            reader.readAsText(file);
+          } else {
+            saveState();
+            renderAll();
+            toast(`Attached ${file.name}. Paste text below to run AI enhancement.`, 'success');
+          }
+        });
+
+        document.getElementById('res-master-text').addEventListener('input', e => {
+          state.config.resumeText = e.target.value;
+          const ats = calcAtsScore(state.config.resumeText);
+          document.getElementById('res-ats-score').textContent = `${ats} / 100`;
+          document.getElementById('res-ats-bar').style.width = `${ats}%`;
+          saveState();
+        });
+
+        document.getElementById('btn-enhance-resume').addEventListener('click', () => {
+          state.config.resumeText = enhanceResumeText(state.config.resumeText);
+          state.config.resumeEnhanced = true;
+          saveState();
+          renderAll();
+          toast('Resume enhanced with impact metrics & ATS keywords!', 'success');
+        });
+
+        document.getElementById('btn-save-resume').addEventListener('click', () => {
+          state.config.resumeText = document.getElementById('res-master-text').value;
+          saveState();
+          renderAll();
+          toast('Master resume saved!', 'success');
+        });
+
+        document.getElementById('btn-download-master').addEventListener('click', () => {
+          downloadTextFile(state.config.resume.replace(/\.(pdf|doc|docx)$/i, '') + '_enhanced.txt', state.config.resumeText);
+        });
+
+        document.getElementById('tailor-job-select').addEventListener('change', e => {
+          state.tailorJobId = e.target.value;
+          renderResumeView();
+        });
+
+        document.getElementById('res-auto-tailor').addEventListener('change', e => {
+          state.config.autoTailorResume = e.target.checked;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btn-refresh-tailor').addEventListener('click', () => {
+          renderResumeView();
+          toast('Tailored resume refreshed for selected JD!', 'success');
+        });
+
+        document.getElementById('btn-download-tailored').addEventListener('click', () => {
+          const job = JOBS_CATALOG.find(j => j.id === state.tailorJobId) || JOBS_CATALOG[0];
+          const t = buildTailoredResume(job);
+          downloadTextFile(t.filename, t.content);
+        });
+
+        // Inspector bindings for Resume node
+        insp.addEventListener('change', e => {
+          if (e.target.id === 'cfg-autotailor') { state.config.autoTailorResume = e.target.checked; saveState(); renderAll(); }
+        });
+        insp.addEventListener('click', e => {
+          if (e.target.id === 'btn-insp-enhance') {
+            state.config.resumeText = enhanceResumeText(state.config.resumeText);
+            state.config.resumeEnhanced = true;
+            saveState();
+            renderAll();
+            toast('Master resume enhanced!', 'success');
+          }
+        });
+
+        // View submitted tailored resume from Tracker table
+        document.getElementById('tracker-tbody').addEventListener('click', e => {
+          const vr = e.target.closest('[data-view-resume]');
+          if (!vr) return;
+          const app = state.applications.find(x => x.id === vr.getAttribute('data-view-resume'));
+          if (!app) return;
+          state.viewingResumeAppId = app.id;
+          document.getElementById('rv-title').textContent = `${app.company} — Tailored Resume`;
+          document.getElementById('rv-meta').innerHTML = `<div><strong>File:</strong> ${esc(app.resumeFile || state.config.resume)}</div><div><strong>Injected JD Keywords:</strong> ${app.injectedKeywords && app.injectedKeywords.length ? esc(app.injectedKeywords.join(', ')) : 'Already matched'}</div>`;
+          document.getElementById('rv-content').textContent = app.resumeContent || state.config.resumeText;
+          document.getElementById('modal-resume-view').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-rv-download').addEventListener('click', () => {
+          const app = state.applications.find(x => x.id === state.viewingResumeAppId);
+          if (!app) return;
+          downloadTextFile(app.resumeFile || 'Tailored_Resume.txt', app.resumeContent || state.config.resumeText);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
